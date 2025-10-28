@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code IDE</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="ide-container">
+        <div class="header">
+            <h1>Code IDE Platform</h1>
+            <div class="user-info">User: <span id="userIdDisplay"></span></div>
+        </div>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <h3>Problems</h3>
+                <div id="problemsList"></div>
+            </div>
+            
+            <div class="problem-content">
+                <div class="problem-description">
+                    <h2 id="problemTitle">Select a problem</h2>
+                    <div id="problemDescription"></div>
+                    <div id="testCases"></div>
+                </div>
+                
+                <div class="editor-section">
+                    <div class="editor-header">
+                        <select id="languageSelect">
+                            <option value="python">Python</option>
+                            <option value="java">Java</option>
+                        </select>
+                    </div>
+                    <textarea id="codeEditor" placeholder="Write your code here..."></textarea>
+                    
+                    <div class="button-group">
+                        <button onclick="runCode()" class="btn-run">▶ Run Code</button>
+                        <button onclick="submitCode()" class="btn-submit">✓ Submit</button>
+                    </div>
+                    
+                    <div id="output"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/js/ide.js"></script>
+</body>
+</html>
