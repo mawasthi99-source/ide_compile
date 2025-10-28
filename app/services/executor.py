@@ -13,17 +13,14 @@ class CodeExecutor:
         try:
             # Create a temporary file
             with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False) as f:
-                # Write the user's code and test execution code
-                test_code = f"""{self.code}
-
-import json
-test_input = {repr(test_input)}
-try:
-    result = {function_name}(**test_input)
-    print(json.dumps({{"result": result, "error": None}}))
-except Exception as e:
-    print(json.dumps({{"result": None, "error": str(e)}}))
-"""
+                # Detect problem type by checking if 'operations' key exists
+                if 'operations' in test_input:
+                    # Complex OOP problem with multiple operations
+                    test_code = self._generate_oop_test(test_input)
+                else:
+                    # Simple function call problem
+                    test_code = self._generate_simple_test(test_input, function_name)
+                
                 f.write(test_code)
                 temp_file = f.name
             
@@ -49,6 +46,70 @@ except Exception as e:
             return {"error": "Execution timeout"}
         except Exception as e:
             return {"error": str(e)}
+    
+    def _generate_simple_test(self, test_input, function_name):
+        """Generate test code for simple function problems"""
+        return f"""{self.code}
+
+import json
+test_input = {repr(test_input)}
+try:
+    result = {function_name}(**test_input)
+    print(json.dumps({{"result": result, "error": None}}))
+except Exception as e:
+    print(json.dumps({{"result": None, "error": str(e)}}))
+"""
+    
+    def _generate_oop_test(self, test_input):
+        """Generate test code for OOP problems with multiple operations"""
+        return f"""{self.code}
+
+import json
+
+def execute_operations(operations):
+    '''Execute a sequence of operations and return the final result'''
+    library = None
+    books = []
+    members = []
+    result = None
+    
+    for op in operations:
+        op_type = op['type']
+        
+        try:
+            if op_type == 'create_library':
+                library = Library(op['name'])
+            elif op_type == 'create_book':
+                book = Book(op['title'], op['author'], op['isbn'])
+                books.append(book)
+            elif op_type == 'create_member':
+                member = Member(op['name'], op['member_id'])
+                members.append(member)
+            elif op_type == 'add_book':
+                library.add_book(books[op['book_index']])
+            elif op_type == 'register_member':
+                library.register_member(members[op['member_index']])
+            elif op_type == 'borrow_book':
+                result = members[op['member_index']].borrow_book(books[op['book_index']])
+            elif op_type == 'return_book':
+                members[op['member_index']].return_book(books[op['book_index']])
+            elif op_type == 'get_available_books':
+                result = library.get_available_books()
+            else:
+                raise ValueError(f"Unknown operation type: {{op_type}}")
+        except Exception as e:
+            raise Exception(f"Error in operation {{op_type}}: {{str(e)}}")
+    
+    return result
+
+test_input = {repr(test_input)}
+try:
+    result = execute_operations(**test_input)
+    print(json.dumps({{"result": result, "error": None}}))
+except Exception as e:
+    import traceback
+    print(json.dumps({{"result": None, "error": str(e) + "\\n" + traceback.format_exc()}}))
+"""
     
     def execute_java(self, test_input, function_name):
         """Execute Java code with test input"""

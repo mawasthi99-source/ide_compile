@@ -1,5 +1,4 @@
 # Problem definitions with test cases
-
 PROBLEMS = {
     1: {
         "id": 1,
@@ -27,8 +26,8 @@ PROBLEMS = {
             {"input": {"nums": [-1, -2, -3, -4, -5], "target": -8}, "expected": [2, 4]},
             {"input": {"nums": [0, 4, 3, 0], "target": 0}, "expected": [0, 3]},
         ]
-    },
-    2: {
+    }, # <-- Comma added here
+    2:{
         "id": 2,
         "title": "Palindrome Check",
         "description": "Given a string s, return true if it is a palindrome, false otherwise.\n\nA palindrome is a string that reads the same forward and backward.\n\nExample:\nInput: s = \"racecar\"\nOutput: true\n\nInput: s = \"hello\"\nOutput: false",
@@ -53,6 +52,225 @@ PROBLEMS = {
             {"input": {"s": "madam"}, "expected": True},
             {"input": {"s": "python"}, "expected": False},
             {"input": {"s": ""}, "expected": True},
+        ]
+    },
+    3: {
+        "id": 3,
+        "title": "Library Management System",
+        "description": "Create a simple library management system with multiple classes.\n\nImplement the following classes:\n\n1. **Book** class with:\n   - Constructor: __init__(title, author, isbn)\n   - Attributes: title, author, isbn, is_available (default True)\n   - Method: borrow() - marks book as unavailable, returns True if successful, False if already borrowed\n   - Method: return_book() - marks book as available\n\n2. **Member** class with:\n   - Constructor: __init__(name, member_id)\n   - Attributes: name, member_id, borrowed_books (list)\n   - Method: borrow_book(book) - adds book to borrowed_books if available, returns True/False\n   - Method: return_book(book) - removes book from borrowed_books\n\n3. **Library** class with:\n   - Constructor: __init__(name)\n   - Attributes: name, books (list), members (list)\n   - Method: add_book(book) - adds book to library\n   - Method: register_member(member) - adds member to library\n   - Method: get_available_books() - returns count of available books\n\nExample:\n  library = Library('City Library')\n  book1 = Book('Python 101', 'John Doe', '123')\n  member1 = Member('Alice', 'M001')\n  library.add_book(book1)\n  library.register_member(member1)\n  member1.borrow_book(book1) → True\n  library.get_available_books() → 0",
+        "function_name": "test_library_system",
+        "python_template": '''class Book:
+    def __init__(self, title, author, isbn):
+        # Write your code here
+        pass
+    
+    def borrow(self):
+        # Write your code here
+        pass
+    
+    def return_book(self):
+        # Write your code here
+        pass
+
+class Member:
+    def __init__(self, name, member_id):
+        # Write your code here
+        pass
+    
+    def borrow_book(self, book):
+        # Write your code here
+        pass
+    
+    def return_book(self, book):
+        # Write your code here
+        pass
+
+class Library:
+    def __init__(self, name):
+        # Write your code here
+        pass
+    
+    def add_book(self, book):
+        # Write your code here
+        pass
+    
+    def register_member(self, member):
+        # Write your code here
+        pass
+    
+    def get_available_books(self):
+        # Write your code here
+        pass
+''',
+        "java_template": '''public class Book {
+    private String title;
+    private String author;
+    private String isbn;
+    private boolean isAvailable;
+    
+    public Book(String title, String author, String isbn) {
+        // Write your code here
+    }
+    
+    public boolean borrow() {
+        // Write your code here
+        return false;
+    }
+    
+    public void returnBook() {
+        // Write your code here
+    }
+    
+    public boolean isAvailable() {
+        return isAvailable;
+    }
+}
+
+class Member {
+    private String name;
+    private String memberId;
+    private java.util.List<Book> borrowedBooks;
+    
+    public Member(String name, String memberId) {
+        // Write your code here
+    }
+    
+    public boolean borrowBook(Book book) {
+        // Write your code here
+        return false;
+    }
+    
+    public void returnBook(Book book) {
+        // Write your code here
+    }
+    
+    public int getBorrowedBooksCount() {
+        return borrowedBooks.size();
+    }
+}
+
+class Library {
+    private String name;
+    private java.util.List<Book> books;
+    private java.util.List<Member> members;
+    
+    public Library(String name) {
+        // Write your code here
+    }
+    
+    public void addBook(Book book) {
+        // Write your code here
+    }
+    
+    public void registerMember(Member member) {
+        // Write your code here
+    }
+    
+    public int getAvailableBooks() {
+        // Write your code here
+        return 0;
+    }
+}
+
+public class Solution {
+    // This is just a wrapper class for the submission system
+}
+''',
+        "test_cases": [
+            {
+                "input": {
+                    "operations": [
+                        {"type": "create_library", "name": "City Library"},
+                        {"type": "create_book", "title": "Python 101", "author": "John", "isbn": "123"},
+                        {"type": "create_member", "name": "Alice", "member_id": "M001"},
+                        {"type": "add_book", "book_index": 0},
+                        {"type": "register_member", "member_index": 0},
+                        {"type": "get_available_books"}
+                    ]
+                },
+                "expected": 1
+            },
+            {
+                "input": {
+                    "operations": [
+                        {"type": "create_library", "name": "Tech Library"},
+                        {"type": "create_book", "title": "Java Basics", "author": "Jane", "isbn": "456"},
+                        {"type": "create_member", "name": "Bob", "member_id": "M002"},
+                        {"type": "add_book", "book_index": 0},
+                        {"type": "register_member", "member_index": 0},
+                        {"type": "borrow_book", "member_index": 0, "book_index": 0},
+                        {"type": "get_available_books"}
+                    ]
+                },
+                "expected": 0
+            },
+            {
+                "input": {
+                    "operations": [
+                        {"type": "create_library", "name": "School Library"},
+                        {"type": "create_book", "title": "Math", "author": "Smith", "isbn": "789"},
+                        {"type": "create_book", "title": "Science", "author": "Jones", "isbn": "101"},
+                        {"type": "create_member", "name": "Charlie", "member_id": "M003"},
+                        {"type": "add_book", "book_index": 0},
+                        {"type": "add_book", "book_index": 1},
+                        {"type": "register_member", "member_index": 0},
+                        {"type": "borrow_book", "member_index": 0, "book_index": 0},
+                        {"type": "get_available_books"}
+                    ]
+                },
+                "expected": 1
+            }
+        ],
+        "hidden_test_cases": [
+            {
+                "input": {
+                    "operations": [
+                        {"type": "create_library", "name": "Public Library"},
+                        {"type": "create_book", "title": "History", "author": "Brown", "isbn": "111"},
+                        {"type": "create_member", "name": "David", "member_id": "M004"},
+                        {"type": "add_book", "book_index": 0},
+                        {"type": "register_member", "member_index": 0},
+                        {"type": "borrow_book", "member_index": 0, "book_index": 0},
+                        {"type": "return_book", "member_index": 0, "book_index": 0},
+                        {"type": "get_available_books"}
+                    ]
+                },
+                "expected": 1
+            },
+            {
+                "input": {
+                    "operations": [
+                        {"type": "create_library", "name": "University Library"},
+                        {"type": "create_book", "title": "Physics", "author": "Einstein", "isbn": "222"},
+                        {"type": "create_book", "title": "Chemistry", "author": "Curie", "isbn": "333"},
+                        {"type": "create_book", "title": "Biology", "author": "Darwin", "isbn": "444"},
+                        {"type": "create_member", "name": "Eve", "member_id": "M005"},
+                        {"type": "add_book", "book_index": 0},
+                        {"type": "add_book", "book_index": 1},
+                        {"type": "add_book", "book_index": 2},
+                        {"type": "register_member", "member_index": 0},
+                        {"type": "borrow_book", "member_index": 0, "book_index": 0},
+                        {"type": "borrow_book", "member_index": 0, "book_index": 1},
+                        {"type": "get_available_books"}
+                    ]
+                },
+                "expected": 1
+            },
+            {
+                "input": {
+                    "operations": [
+                        {"type": "create_library", "name": "Community Library"},
+                        {"type": "create_book", "title": "Art", "author": "Picasso", "isbn": "555"},
+                        {"type": "create_member", "name": "Frank", "member_id": "M006"},
+                        {"type": "add_book", "book_index": 0},
+                        {"type": "register_member", "member_index": 0},
+                        {"type": "borrow_book", "member_index": 0, "book_index": 0},
+                        {"type": "borrow_book", "member_index": 0, "book_index": 0},
+                        {"type": "get_available_books"}
+                    ]
+                },
+                "expected": 0
+            }
         ]
     }
 }
