@@ -11,20 +11,15 @@ class CodeExecutor:
     def execute_python(self, test_input, function_name):
         """Execute Python code with test input"""
         try:
-            # Create a temporary file
             with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False) as f:
-                # Detect problem type by checking if 'operations' key exists
                 if 'operations' in test_input:
-                    # Complex OOP problem with multiple operations
                     test_code = self._generate_oop_test(test_input)
                 else:
-                    # Simple function call problem
                     test_code = self._generate_simple_test(test_input, function_name)
                 
                 f.write(test_code)
                 temp_file = f.name
             
-            # Execute the code
             result = subprocess.run(
                 ['python3', temp_file],
                 capture_output=True,
@@ -32,7 +27,6 @@ class CodeExecutor:
                 timeout=5
             )
             
-            # Clean up
             os.unlink(temp_file)
             
             if result.returncode != 0:
@@ -111,19 +105,238 @@ except Exception as e:
     print(json.dumps({{"result": None, "error": str(e) + "\\n" + traceback.format_exc()}}))
 """
     
+    def execute_c(self, test_input, function_name):
+        """Execute C code with test input"""
+        try:
+            import shutil
+            temp_dir = tempfile.mkdtemp()
+            c_file = os.path.join(temp_dir, "solution.c")
+            
+            # Create main test file
+            test_code = self._create_c_test_runner(function_name, test_input)
+            
+            with open(c_file, 'w') as f:
+                f.write(test_code)
+            
+            # Compile
+            exec_file = os.path.join(temp_dir, "solution")
+            compile_result = subprocess.run(
+                ['gcc', c_file, '-o', exec_file, '-lm'],
+                capture_output=True,
+                text=True,
+                timeout=10
+            )
+            
+            if compile_result.returncode != 0:
+                shutil.rmtree(temp_dir)
+                return {"error": f"Compilation error: {compile_result.stderr}"}
+            
+            # Execute
+            exec_result = subprocess.run(
+                [exec_file],
+                capture_output=True,
+                text=True,
+                timeout=5
+            )
+            
+            shutil.rmtree(temp_dir)
+            
+            if exec_result.returncode != 0:
+                return {"error": exec_result.stderr or "Execution failed"}
+            
+            return json.loads(exec_result.stdout.strip())
+        
+        except subprocess.TimeoutExpired:
+            if 'temp_dir' in locals():
+                import shutil
+                shutil.rmtree(temp_dir, ignore_errors=True)
+            return {"error": "Execution timeout"}
+        except Exception as e:
+            if 'temp_dir' in locals():
+                import shutil
+                shutil.rmtree(temp_dir, ignore_errors=True)
+            return {"error": str(e)}
+    
+    def execute_cpp(self, test_input, function_name):
+        """Execute C++ code with test input"""
+        try:
+            import shutil
+            temp_dir = tempfile.mkdtemp()
+            cpp_file = os.path.join(temp_dir, "solution.cpp")
+            
+            # Create main test file
+            test_code = self._create_cpp_test_runner(function_name, test_input)
+            
+            with open(cpp_file, 'w') as f:
+                f.write(test_code)
+            
+            # Compile
+            exec_file = os.path.join(temp_dir, "solution")
+            compile_result = subprocess.run(
+                ['g++', '-std=c++11', cpp_file, '-o', exec_file],
+                capture_output=True,
+                text=True,
+                timeout=10
+            )
+            
+            if compile_result.returncode != 0:
+                shutil.rmtree(temp_dir)
+                return {"error": f"Compilation error: {compile_result.stderr}"}
+            
+            # Execute
+            exec_result = subprocess.run(
+                [exec_file],
+                capture_output=True,
+                text=True,
+                timeout=5
+            )
+            
+            shutil.rmtree(temp_dir)
+            
+            if exec_result.returncode != 0:
+                return {"error": exec_result.stderr or "Execution failed"}
+            
+            return json.loads(exec_result.stdout.strip())
+        
+        except subprocess.TimeoutExpired:
+            if 'temp_dir' in locals():
+                import shutil
+                shutil.rmtree(temp_dir, ignore_errors=True)
+            return {"error": "Execution timeout"}
+        except Exception as e:
+            if 'temp_dir' in locals():
+                import shutil
+                shutil.rmtree(temp_dir, ignore_errors=True)
+            return {"error": str(e)}
+    
+    def _create_c_test_runner(self, function_name, test_input):
+        """Create C test runner"""
+        if function_name == "two_sum":
+            nums = test_input.get('nums', [])
+            target = test_input.get('target', 0)
+            nums_str = ', '.join(map(str, nums))
+            
+            return f'''{self.code}
+
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {{
+    int nums[] = {{{nums_str}}};
+    int numsSize = {len(nums)};
+    int target = {target};
+    int returnSize;
+    
+    int* result = twoSum(nums, numsSize, target, &returnSize);
+    
+    if (result != NULL && returnSize == 2) {{
+        printf("{{\\"result\\": [%d,%d], \\"error\\": null}}", result[0], result[1]);
+        free(result);
+    }} else {{
+        printf("{{\\"result\\": null, \\"error\\": \\"Invalid result\\"}}");
+    }}
+    
+    return 0;
+}}
+'''
+        
+        elif function_name == "is_palindrome":
+            s = test_input.get('s', '')
+            s_escaped = s.replace('\\', '\\\\').replace('"', '\\"')
+            
+            return f'''{self.code}
+
+#include <stdio.h>
+#include <string.h>
+#include <stdbool.h>
+
+int main() {{
+    char s[] = "{s_escaped}";
+    bool result = isPalindrome(s);
+    
+    printf("{{\\"result\\": %s, \\"error\\": null}}", result ? "true" : "false");
+    
+    return 0;
+}}
+'''
+        else:
+            return '''
+#include <stdio.h>
+int main() {
+    printf("{\\"result\\": null, \\"error\\": \\"Function not supported\\"}");
+    return 0;
+}
+'''
+    
+    def _create_cpp_test_runner(self, function_name, test_input):
+        """Create C++ test runner"""
+        if function_name == "two_sum":
+            nums = test_input.get('nums', [])
+            target = test_input.get('target', 0)
+            nums_str = ', '.join(map(str, nums))
+            
+            return f'''{self.code}
+
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {{
+    Solution solution;
+    vector<int> nums = {{{nums_str}}};
+    int target = {target};
+    
+    vector<int> result = solution.twoSum(nums, target);
+    
+    if (result.size() == 2) {{
+        cout << "{{\\"result\\": [" << result[0] << "," << result[1] << "], \\"error\\": null}}";
+    }} else {{
+        cout << "{{\\"result\\": null, \\"error\\": \\"Invalid result\\"}}";
+    }}
+    
+    return 0;
+}}
+'''
+        
+        elif function_name == "is_palindrome":
+            s = test_input.get('s', '')
+            s_escaped = s.replace('\\', '\\\\').replace('"', '\\"')
+            
+            return f'''{self.code}
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {{
+    Solution solution;
+    string s = "{s_escaped}";
+    bool result = solution.isPalindrome(s);
+    
+    cout << "{{\\"result\\": " << (result ? "true" : "false") << ", \\"error\\": null}}";
+    
+    return 0;
+}}
+'''
+        else:
+            return '''
+#include <iostream>
+int main() {
+    std::cout << "{\\"result\\": null, \\"error\\": \\"Function not supported\\"}";
+    return 0;
+}
+'''
+    
     def execute_java(self, test_input, function_name):
         """Execute Java code with test input"""
         try:
             import shutil
-            # Create temporary directory
             temp_dir = tempfile.mkdtemp()
             java_file = os.path.join(temp_dir, "Solution.java")
             
-            # Write user's code to file
             with open(java_file, 'w') as f:
                 f.write(self.code)
             
-            # Compile Java code
             compile_result = subprocess.run(
                 ['javac', java_file],
                 capture_output=True,
@@ -136,14 +349,12 @@ except Exception as e:
                 shutil.rmtree(temp_dir)
                 return {"error": f"Compilation error: {compile_result.stderr}"}
             
-            # Create a test runner file
             test_runner = self._create_java_test_runner(function_name, test_input)
             test_runner_file = os.path.join(temp_dir, "TestRunner.java")
             
             with open(test_runner_file, 'w') as f:
                 f.write(test_runner)
             
-            # Compile test runner
             compile_test = subprocess.run(
                 ['javac', '-cp', temp_dir, test_runner_file],
                 capture_output=True,
@@ -156,7 +367,6 @@ except Exception as e:
                 shutil.rmtree(temp_dir)
                 return {"error": f"Test compilation error: {compile_test.stderr}"}
             
-            # Execute
             exec_result = subprocess.run(
                 ['java', '-cp', temp_dir, 'TestRunner'],
                 capture_output=True,
@@ -165,13 +375,11 @@ except Exception as e:
                 cwd=temp_dir
             )
             
-            # Clean up
             shutil.rmtree(temp_dir)
             
             if exec_result.returncode != 0:
                 return {"error": exec_result.stderr or "Execution failed"}
             
-            # Parse output
             output = exec_result.stdout.strip()
             return json.loads(output)
         
@@ -214,7 +422,6 @@ public class TestRunner {{
         
         elif function_name == "is_palindrome" or function_name == "isPalindrome":
             s = test_input.get('s', '')
-            # Escape quotes in string
             s_escaped = s.replace('\\', '\\\\').replace('"', '\\"')
             return f'''
 public class TestRunner {{
@@ -246,6 +453,10 @@ public class TestRunner {
             result = self.execute_python(test_case["input"], function_name)
         elif self.language == "java":
             result = self.execute_java(test_case["input"], function_name)
+        elif self.language == "c":
+            result = self.execute_c(test_case["input"], function_name)
+        elif self.language == "cpp":
+            result = self.execute_cpp(test_case["input"], function_name)
         else:
             return {"passed": False, "error": "Unsupported language"}
         

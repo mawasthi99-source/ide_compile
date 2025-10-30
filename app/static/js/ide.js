@@ -41,7 +41,44 @@ async function loadProblem(problemId) {
         
         document.getElementById('problemTitle').textContent = currentProblem.title;
         document.getElementById('problemDescription').innerHTML = 
-            `<p>${currentProblem.description.replace(/\n/g, '<br>')}</p>`;
+            `<p>${currentProblem.description.replace(/\\n/g, '<br>')}</p>`;
+        
+        // Check if already submitted
+        const checkResponse = await fetch(`/api/check-submission/${currentUserId}/${problemId}`);
+        const checkData = await checkResponse.json();
+        
+        if (checkData.submitted) {
+            // Show submission status
+            const submissionDiv = document.createElement('div');
+            submissionDiv.style.cssText = 'background: #fff3cd; border: 2px solid #ffc107; padding: 15px; border-radius: 8px; margin: 15px 0;';
+            submissionDiv.innerHTML = `
+                <h4 style="margin: 0 0 10px 0; color: #856404;">⚠️ Already Submitted</h4>
+                <p style="margin: 5px 0;"><strong>Submission ID:</strong> ${checkData.submission_id}</p>
+                <p style="margin: 5px 0;"><strong>Score:</strong> ${checkData.score_percentage.toFixed(1)}%</p>
+                <p style="margin: 5px 0;"><strong>Status:</strong> ${checkData.status.toUpperCase()}</p>
+                <p style="margin: 5px 0;"><strong>Submitted At:</strong> ${new Date(checkData.created_at).toLocaleString()}</p>
+                <p style="margin: 10px 0 0 0; color: #856404;"><em>You cannot submit this problem again.</em></p>
+            `;
+            document.getElementById('problemDescription').appendChild(submissionDiv);
+            
+            // Disable submit button
+            const submitBtn = document.querySelector('.btn-submit');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+                submitBtn.style.cursor = 'not-allowed';
+                submitBtn.title = 'Already submitted';
+            }
+        } else {
+            // Enable submit button
+            const submitBtn = document.querySelector('.btn-submit');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.style.cursor = 'pointer';
+                submitBtn.title = '';
+            }
+        }
         
         // Display test cases
         const testCasesDiv = document.getElementById('testCases');
@@ -57,10 +94,8 @@ async function loadProblem(problemId) {
             testCasesDiv.appendChild(div);
         });
         
-        // Set template code
-        const language = document.getElementById('languageSelect').value;
-        document.getElementById('codeEditor').value = 
-            language === 'python' ? currentProblem.python_template : currentProblem.java_template;
+        // Set template code based on selected language
+        updateCodeTemplate();
         
         // Mark active problem
         document.querySelectorAll('.problem-item').forEach(item => {
@@ -76,13 +111,31 @@ async function loadProblem(problemId) {
     }
 }
 
-document.getElementById('languageSelect')?.addEventListener('change', () => {
-    if (currentProblem) {
-        const language = document.getElementById('languageSelect').value;
-        document.getElementById('codeEditor').value = 
-            language === 'python' ? currentProblem.python_template : currentProblem.java_template;
+function updateCodeTemplate() {
+    if (!currentProblem) return;
+    
+    const language = document.getElementById('languageSelect').value;
+    let template = '';
+    
+    switch(language) {
+        case 'python':
+            template = currentProblem.python_template;
+            break;
+        case 'java':
+            template = currentProblem.java_template;
+            break;
+        case 'c':
+            template = currentProblem.c_template || '// Not available for this problem';
+            break;
+        case 'cpp':
+            template = currentProblem.cpp_template || '// Not available for this problem';
+            break;
     }
-});
+    
+    document.getElementById('codeEditor').value = template;
+}
+
+document.getElementById('languageSelect')?.addEventListener('change', updateCodeTemplate);
 
 async function runCode() {
     const code = document.getElementById('codeEditor').value;
@@ -90,6 +143,13 @@ async function runCode() {
     
     if (!code.trim()) {
         alert('Please write some code first');
+        return;
+    }
+    
+    // Check if code is just a template/placeholder
+    if (code.includes('// Not available for this problem') || 
+        code.includes('// This problem is not available')) {
+        alert('This problem is not available in the selected language. Please choose a different language.');
         return;
     }
     
@@ -146,7 +206,14 @@ async function submitCode() {
         return;
     }
     
-    if (!confirm('Are you sure you want to submit? This will run against all test cases including hidden ones.')) {
+    // Check if code is just a template/placeholder
+    if (code.includes('// Not available for this problem') || 
+        code.includes('// This problem is not available')) {
+        alert('This problem is not available in the selected language. Please choose a different language.');
+        return;
+    }
+    
+    if (!confirm('Are you sure you want to submit? You can only submit ONCE per problem. This will run against all test cases including hidden ones.')) {
         return;
     }
     
@@ -164,8 +231,24 @@ async function submitCode() {
             })
         });
         
+        if (!response.ok) {
+            const error = await response.json();
+            alert(`Submission failed: ${error.detail}`);
+            document.getElementById('output').innerHTML = 
+                `<p style="color: red;">Error: ${error.detail}</p>`;
+            return;
+        }
+        
         const result = await response.json();
         displaySubmitResults(result);
+        
+        // Disable submit button after successful submission
+        const submitBtn = document.querySelector('.btn-submit');
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+        submitBtn.style.cursor = 'not-allowed';
+        submitBtn.title = 'Already submitted';
+        
     } catch (error) {
         document.getElementById('output').innerHTML = 
             `<p style="color: red;">Error: ${error.message}</p>`;

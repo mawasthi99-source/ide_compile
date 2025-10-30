@@ -1,4 +1,5 @@
 # Problem definitions with test cases
+
 PROBLEMS = {
     1: {
         "id": 1,
@@ -16,6 +17,29 @@ PROBLEMS = {
     }
 }
 ''',
+        "c_template": '''#include <stdio.h>
+#include <stdlib.h>
+
+// Return an array of size 2 with the indices
+// Note: The returned array must be malloced
+int* twoSum(int* nums, int numsSize, int target, int* returnSize) {
+    // Write your code here
+    *returnSize = 2;
+    int* result = (int*)malloc(2 * sizeof(int));
+    return result;
+}
+''',
+        "cpp_template": '''#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        // Write your code here
+        return {};
+    }
+};
+''',
         "test_cases": [
             {"input": {"nums": [2, 7, 11, 15], "target": 9}, "expected": [0, 1]},
             {"input": {"nums": [3, 2, 4], "target": 6}, "expected": [1, 2]},
@@ -26,8 +50,8 @@ PROBLEMS = {
             {"input": {"nums": [-1, -2, -3, -4, -5], "target": -8}, "expected": [2, 4]},
             {"input": {"nums": [0, 4, 3, 0], "target": 0}, "expected": [0, 3]},
         ]
-    }, # <-- Comma added here
-    2:{
+    },
+    2: {
         "id": 2,
         "title": "Palindrome Check",
         "description": "Given a string s, return true if it is a palindrome, false otherwise.\n\nA palindrome is a string that reads the same forward and backward.\n\nExample:\nInput: s = \"racecar\"\nOutput: true\n\nInput: s = \"hello\"\nOutput: false",
@@ -43,6 +67,27 @@ PROBLEMS = {
     }
 }
 ''',
+        "c_template": '''#include <stdio.h>
+#include <string.h>
+#include <stdbool.h>
+
+// Return true if string is palindrome, false otherwise
+bool isPalindrome(char* s) {
+    // Write your code here
+    return false;
+}
+''',
+        "cpp_template": '''#include <string>
+using namespace std;
+
+class Solution {
+public:
+    bool isPalindrome(string s) {
+        // Write your code here
+        return false;
+    }
+};
+''',
         "test_cases": [
             {"input": {"s": "racecar"}, "expected": True},
             {"input": {"s": "hello"}, "expected": False},
@@ -57,7 +102,7 @@ PROBLEMS = {
     3: {
         "id": 3,
         "title": "Library Management System",
-        "description": "Create a simple library management system with multiple classes.\n\nImplement the following classes:\n\n1. **Book** class with:\n   - Constructor: __init__(title, author, isbn)\n   - Attributes: title, author, isbn, is_available (default True)\n   - Method: borrow() - marks book as unavailable, returns True if successful, False if already borrowed\n   - Method: return_book() - marks book as available\n\n2. **Member** class with:\n   - Constructor: __init__(name, member_id)\n   - Attributes: name, member_id, borrowed_books (list)\n   - Method: borrow_book(book) - adds book to borrowed_books if available, returns True/False\n   - Method: return_book(book) - removes book from borrowed_books\n\n3. **Library** class with:\n   - Constructor: __init__(name)\n   - Attributes: name, books (list), members (list)\n   - Method: add_book(book) - adds book to library\n   - Method: register_member(member) - adds member to library\n   - Method: get_available_books() - returns count of available books\n\nExample:\n  library = Library('City Library')\n  book1 = Book('Python 101', 'John Doe', '123')\n  member1 = Member('Alice', 'M001')\n  library.add_book(book1)\n  library.register_member(member1)\n  member1.borrow_book(book1) → True\n  library.get_available_books() → 0",
+        "description": "Create a simple library management system with multiple classes.\n\nImplement the following classes:\n\n1. **Book** class with:\n   - Constructor: __init__(title, author, isbn)\n   - Attributes: title, author, isbn, is_available (default True)\n   - Method: borrow() - marks book as unavailable, returns True if successful, False if already borrowed\n   - Method: return_book() - marks book as available\n\n2. **Member** class with:\n   - Constructor: __init__(name, member_id)\n   - Attributes: name, member_id, borrowed_books (list)\n   - Method: borrow_book(book) - adds book to borrowed_books if available, returns True/False\n   - Method: return_book(book) - removes book from borrowed_books\n\n3. **Library** class with:\n   - Constructor: __init__(name)\n   - Attributes: name, books (list), members (list)\n   - Method: add_book(book) - adds book to library\n   - Method: register_member(member) - adds member to library\n   - Method: get_available_books() - returns count of available books\n\nNote: This problem is only available in Python and Java.",
         "function_name": "test_library_system",
         "python_template": '''class Book:
     def __init__(self, title, author, isbn):
@@ -176,6 +221,8 @@ public class Solution {
     // This is just a wrapper class for the submission system
 }
 ''',
+        "c_template": "// This problem is not available in C",
+        "cpp_template": "// This problem is not available in C++",
         "test_cases": [
             {
                 "input": {

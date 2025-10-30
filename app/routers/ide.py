@@ -46,11 +46,32 @@ async def get_problem(problem_id: int):
         "description": problem["description"],
         "python_template": problem["python_template"],
         "java_template": problem["java_template"],
+        "c_template": problem.get("c_template", "// Not available for this problem"),
+        "cpp_template": problem.get("cpp_template", "// Not available for this problem"),
         "test_cases": [
             {"input": tc["input"], "expected": tc["expected"]}
             for tc in problem["test_cases"]
         ]
     }
+
+@router.get("/check-submission/{user_id}/{problem_id}")
+async def check_submission(user_id: str, problem_id: int, db: Session = Depends(get_db)):
+    """Check if user has already submitted this problem"""
+    submission = db.query(Submission).filter(
+        Submission.user_id == user_id,
+        Submission.problem_id == problem_id
+    ).first()
+    
+    if submission:
+        return {
+            "submitted": True,
+            "submission_id": submission.id,
+            "score_percentage": submission.score_percentage,
+            "status": submission.status,
+            "created_at": submission.created_at.isoformat()
+        }
+    
+    return {"submitted": False}
 
 @router.post("/run")
 async def run_code(request: RunCodeRequest):
@@ -88,6 +109,18 @@ async def submit_code(request: SubmitCodeRequest, db: Session = Depends(get_db))
     """Submit code and run against all test cases (including hidden)"""
     if request.problem_id not in PROBLEMS:
         raise HTTPException(status_code=404, detail="Problem not found")
+    
+    # Check if user has already submitted this problem
+    existing_submission = db.query(Submission).filter(
+        Submission.user_id == request.user_id,
+        Submission.problem_id == request.problem_id
+    ).first()
+    
+    if existing_submission:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"You have already submitted this problem. Submission ID: {existing_submission.id}"
+        )
     
     problem = PROBLEMS[request.problem_id]
     executor = CodeExecutor(request.language, request.code)
